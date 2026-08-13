@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Last Room - a short psychological horror story told in a quiet house.">
+<title>The Last Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="game-root">
+
+<noscript>
+  <p class="noscript">The Last Room needs JavaScript to run. Please enable it and reload.</p>
+</noscript>
+
+<div id="app">
+
+  <!-- Atmosphere overlays (pure CSS, generated at runtime) -->
+  <div class="atmosphere" aria-hidden="true">
+    <div class="atmo-grain"></div>
+    <div class="atmo-vignette"></div>
+    <div class="atmo-dust" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="atmo-flicker" id="atmo-flicker"></div>
+  </div>
+
+  <!-- ============ TITLE ============ -->
+  <section class="screen screen-title is-active" id="title-screen" aria-label="Title screen">
+    <div class="title-hero" aria-hidden="true">
+      <div class="title-hero-moon"></div>
+      <div class="title-hero-window"></div>
+      <div class="title-hero-lamp"></div>
+      <div class="title-hero-glow"></div>
+      <div class="title-hero-dust"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="cover">
+      <p class="cover-kicker">A quiet house at night</p>
+      <h1 class="cover-title">THE LAST<br><span class="cover-title-word">ROOM</span></h1>
+      <p class="cover-sub">A short psychological story about rooms that remember.</p>
+
+      <nav class="cover-menu" aria-label="Main menu">
+        <button class="menu-btn menu-btn-primary" id="btn-begin" data-autofocus>BEGIN</button>
+        <button class="menu-btn" id="btn-settings">SETTINGS</button>
+        <button class="menu-btn" id="btn-credits">CREDITS</button>
+        <button class="menu-btn menu-btn-ghost" id="btn-gallery">ENDINGS</button>
+      </nav>
+
+      <p class="cover-save" id="cover-save-note" hidden></p>
+
+      <p class="cover-note">Content note: quiet dread, memory, a locked door. No gore. No jump scares.
+      Headphones recommended. Progress is saved on this device.</p>
+
+      <p class="cover-controls" id="cover-controls" aria-hidden="true">
+        <span class="cover-control"><b class="cover-control-key">Left</b> move</span>
+        <span class="cover-control"><b class="cover-control-key">Right</b> look</span>
+        <span class="cover-control"><b class="cover-control-key">Tap</b> examine</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <main class="screen screen-game" id="game-screen" aria-label="Game" hidden>
+    <header class="hud">
+      <div class="hud-left">
+        <p class="hud-location" id="hud-location">Bedroom</p>
+        <p class="hud-sub" id="hud-sub">2:13 AM</p>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-clues" aria-label="Open clues" title="Clues">
+          <span class="hud-clue-count" id="clue-count">0</span>
+          <span class="hud-btn-label">CLUES</span>
+        </button>
+        <button class="hud-btn" id="btn-mute" aria-label="Toggle sound" title="Sound">
+          <span class="hud-btn-label" id="mute-label">SOUND ON</span>
+        </button>
+        <button class="hud-btn" id="btn-pause" aria-label="Pause" title="Pause">
+          <span class="hud-btn-label">PAUSE</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="scene" id="scene" aria-live="polite"></div>
+      <div class="interact-prompt" id="interact-prompt" hidden>
+        <span class="interact-key" id="interact-key">Enter</span>
+        <span class="interact-text" id="interact-text">Look</span>
+      </div>
+    </div>
+
+    <nav class="rail" id="rail" aria-label="Locations"></nav>
+
+    <section class="dialogue-card" id="dialogue-card" aria-live="polite" hidden>
+      <div class="dialogue-head">
+        <span class="dialogue-speaker" id="dialogue-speaker"></span>
+        <button class="dialogue-skip" id="dialogue-skip" aria-label="Skip line">Skip</button>
+      </div>
+      <p class="dialogue-line" id="dialogue-line"></p>
+      <div class="dialogue-choices" id="dialogue-choices"></div>
+      <p class="dialogue-advance" id="dialogue-advance">Enter to continue</p>
+    </section>
+  </main>
+
+  <!-- ============ PANELS ============ -->
+  <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+
+  <section class="panel" id="panel-settings" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+    <h2 class="panel-title">Settings</h2>
+    <div class="setting-row">
+      <label for="volume-slider">Master volume</label>
+      <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="Master volume">
+    </div>
+    <button class="setting-toggle" id="mute-toggle" aria-pressed="false">Mute: OFF</button>
+    <button class="setting-toggle" id="motion-toggle" aria-pressed="false">Reduced motion: OFF</button>
+    <hr class="panel-rule">
+    <button class="menu-btn menu-btn-danger" id="btn-restart">Restart story</button>
+    <button class="menu-btn menu-btn-danger" id="btn-reset-all">Reset all progress</button>
+    <hr class="panel-rule">
+    <button class="panel-close" data-close>Close</button>
+  </section>
+
+  <section class="panel" id="panel-credits" role="dialog" aria-modal="true" aria-label="Credits" hidden>
+    <h2 class="panel-title">Credits</h2>
+    <div class="credits-body">
+      <p class="credits-title">THE LAST ROOM</p>
+      <p>A browser story built from nothing but code,<br>where every room is drawn in shadow.</p>
+      <p class="credits-divider">-</p>
+      <p>Written, designed, and implemented as a Summer Engine slice.</p>
+      <p>Visual art: layered CSS. Audio: optional, loaded from<br><span class="credits-path">assets/audio/</span> and silent when absent.</p>
+      <p class="credits-divider">-</p>
+      <p class="credits-note">Content note: this is a quiet psychological horror story about memory, loss, and a locked door. It contains no gore, no flashing beyond gentle lamp flicker, and no jump scares. Reduced motion is available in Settings.</p>
+      <p class="credits-thanks">Play gently. Some doors are meant to stay shut.</p>
+    </div>
+    <button class="panel-close" data-close>Close</button>
+  </section>
+
+  <section class="panel" id="panel-clues" role="dialog" aria-modal="true" aria-label="Clues" hidden>
+    <h2 class="panel-title">Clues</h2>
+    <p class="panel-hint" id="clues-hint">What you have noticed so far.</p>
+    <ul class="clues-list" id="clues-list"></ul>
+    <button class="panel-close" data-close>Close</button>
+  </section>
+
+  <section class="panel" id="panel-gallery" role="dialog" aria-modal="true" aria-label="Endings" hidden>
+    <h2 class="panel-title">Endings</h2>
+    <p class="panel-hint">Five ways the night can end. Locked endings stay hidden until you find them.</p>
+    <ul class="endings-list" id="endings-list"></ul>
+    <button class="panel-close" data-close>Close</button>
+  </section>
+
+  <section class="panel" id="panel-pause" role="dialog" aria-modal="true" aria-label="Pause" hidden>
+    <h2 class="panel-title">Paused</h2>
+    <p class="panel-hint">The house waits for you.</p>
+    <button class="menu-btn" id="btn-resume" data-autofocus>Resume</button>
+    <button class="menu-btn" id="btn-pause-settings">Settings</button>
+    <button class="menu-btn" id="btn-pause-gallery">Endings</button>
+    <button class="menu-btn menu-btn-danger" id="btn-pause-restart">Restart story</button>
+  </section>
+
+  <!-- ============ ENDING ============ -->
+  <section class="screen screen-ending" id="ending-screen" aria-label="Ending" hidden>
+    <div class="ending-cover">
+      <p class="ending-kicker" id="ending-kicker">Ending</p>
+      <h2 class="ending-title" id="ending-title">Escape</h2>
+      <p class="ending-tagline" id="ending-tagline"></p>
+      <p class="ending-body" id="ending-body"></p>
+      <div class="ending-menu">
+        <button class="menu-btn menu-btn-primary" id="btn-end-again" data-autofocus>Play again</button>
+        <button class="menu-btn" id="btn-end-title">Title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PUZZLES ============ -->
+  <section class="panel panel-puzzle" id="panel-drawer" role="dialog" aria-modal="true" aria-label="Locked drawer" hidden>
+    <h2 class="panel-title">The locked drawer</h2>
+    <p class="puzzle-hint" id="drawer-hint">Four marks. The house remembers a number.</p>
+    <div class="code-display" id="drawer-display" aria-label="Entered code">
+      <span>_</span><span>_</span><span>_</span><span>_</span>
+    </div>
+    <div class="keypad" id="drawer-keypad" role="group" aria-label="Keypad"></div>
+    <div class="puzzle-actions">
+      <button class="menu-btn" id="drawer-confirm">Try code</button>
+      <button class="panel-close" data-close>Close</button>
+    </div>
+  </section>
+
+  <section class="panel panel-puzzle" id="panel-photo" role="dialog" aria-modal="true" aria-label="Photographs" hidden>
+    <h2 class="panel-title">The photographs</h2>
+    <p class="puzzle-hint" id="photo-hint">Arrange the photographs in the order they were taken.</p>
+    <div class="photo-slots" id="photo-slots" aria-label="Chosen order"></div>
+    <div class="photo-tray" id="photo-tray" aria-label="Photographs to arrange"></div>
+    <div class="puzzle-actions">
+      <button class="menu-btn" id="photo-confirm">Confirm order</button>
+      <button class="panel-close" data-close>Close</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="script.js"></script>
+<script src="world3d.js"></script>
+</body>
+</html>
